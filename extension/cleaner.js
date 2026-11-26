@@ -39,6 +39,18 @@ export function decodeHtmlEntities(input) {
     });
 }
 
+/**
+ * Strictly escape untrusted strings before inserting into HTML contexts (prevents DOM XSS).
+ */
+export function escapeHtml(input) {
+  return String(input ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 function parseAttrInt(tagAttrs, attrName, fallback = 1) {
   const re = new RegExp(`\\b${attrName}\\s*=\\s*(?:"(\\d+)"|'(\\d+)'|(\\d+))`, "i");
   const m = String(tagAttrs || "").match(re);
@@ -500,6 +512,64 @@ export function mergeCleanTables(parsedTables, options = {}) {
     cells: mergedCells,
     duplicateHeadersRemoved,
     stats: totalStats,
+  };
+}
+
+/**
+ * Enforce Free vs Pro tier gating on parsed HTML tables:
+ * - Free tier may ONLY clean and export a single first table (Table #1).
+ * - Multi-table vertical merge (`list.length > 1`) or Pro merge/header-deduplication toggle requires `proUnlocked === true`.
+ */
+export function prepareCleanTableForTier(parsedTables, options = {}) {
+  const list = Array.isArray(parsedTables) ? parsedTables.filter((t) => t && t.rowCount > 0) : [];
+  if (list.length === 0) {
+    return {
+      allowed: false,
+      reason: "EMPTY",
+      requiresPro: false,
+      totalTablesDetected: 0,
+      table: null,
+      previewTable: null,
+    };
+  }
+
+  const proUnlocked = Boolean(options.proUnlocked);
+  const enableMultiMerge = Boolean(options.enableMultiMerge);
+  const deduplicateHeaders = options.deduplicateHeaders !== false;
+  const totalTablesDetected = list.length;
+  const singleFirstTable = { ...list[0], duplicateHeadersRemoved: 0 };
+  const requiresPro = totalTablesDetected > 1 || enableMultiMerge;
+
+  if (requiresPro && !proUnlocked) {
+    return {
+      allowed: false,
+      reason: "PRO_REQUIRED",
+      requiresPro: true,
+      totalTablesDetected,
+      table: null,
+      previewTable: singleFirstTable,
+    };
+  }
+
+  if (totalTablesDetected > 1) {
+    const merged = mergeCleanTables(list, { deduplicateHeaders });
+    return {
+      allowed: true,
+      reason: "OK",
+      requiresPro: true,
+      totalTablesDetected,
+      table: merged,
+      previewTable: merged,
+    };
+  }
+
+  return {
+    allowed: true,
+    reason: "OK",
+    requiresPro: false,
+    totalTablesDetected: 1,
+    table: singleFirstTable,
+    previewTable: singleFirstTable,
   };
 }
 

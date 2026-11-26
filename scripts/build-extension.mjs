@@ -132,8 +132,10 @@ function main() {
   const docsDir = path.join(ROOT, "docs");
   const distDir = path.join(ROOT, "dist");
 
+  const docsDlDir = path.join(docsDir, "downloads");
   fs.mkdirSync(iconsDir, { recursive: true });
   fs.mkdirSync(docsDir, { recursive: true });
+  fs.mkdirSync(docsDlDir, { recursive: true });
   fs.mkdirSync(distDir, { recursive: true });
 
   // 1. Copy shared engine into extension/cleaner.js and docs/cleaner.mjs
@@ -146,7 +148,7 @@ function main() {
     fs.writeFileSync(path.join(iconsDir, `icon${size}.png`), png);
   }
 
-  // 3. Create clean MV3 zip in dist/edge-table-cleaner-mv3.zip
+  // 3. Create clean MV3 zip in dist/edge-table-cleaner-mv3.zip and sync to docs/downloads/
   const zipPath = path.join(distDir, "edge-table-cleaner-mv3.zip");
   if (fs.existsSync(zipPath)) {
     fs.unlinkSync(zipPath);
@@ -156,6 +158,7 @@ function main() {
     ["-r", "-q", zipPath, "manifest.json", "popup.html", "popup.js", "content.js", "cleaner.js", "icons"],
     { cwd: extDir },
   );
+  fs.copyFileSync(zipPath, path.join(docsDlDir, "edge-table-cleaner-mv3.zip"));
 
   const stat = fs.statSync(zipPath);
   console.log(`Built MV3 extension package: dist/edge-table-cleaner-mv3.zip (${stat.size} bytes)`);

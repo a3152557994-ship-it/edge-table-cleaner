@@ -13,12 +13,22 @@
     "name": "Edge Table Cleaner",
     "applicationCategory": "BusinessApplication",
     "operatingSystem": "Microsoft Edge, Google Chrome, Web",
-    "offers": {
-      "@type": "Offer",
-      "price": "9.90",
-      "priceCurrency": "USD",
-      "description": "Free single-table cleaner & exporter; ¥19 / $9.9 lifetime buyout for multi-page staging and header deduplication."
-    }
+    "offers": [
+      {
+        "@type": "Offer",
+        "name": "Single Product Lifetime Pro",
+        "price": "9.90",
+        "priceCurrency": "USD",
+        "description": "Free single-table cleaner & exporter; ¥19 / $9.9 lifetime buyout for multi-page longitudinal merge and duplicate header removal."
+      },
+      {
+        "@type": "Offer",
+        "name": "OPC All-Access Pass",
+        "price": "14.99",
+        "priceCurrency": "USD",
+        "description": "¥39 / $14.99 All-Access Pass (p='*') unlocking all OPC micro-tools permanently."
+      }
+    ]
   }
   </script>
   <style>
@@ -33,6 +43,8 @@
       --accent-soft: #ecfdf5;
       --amber: #d97706;
       --amber-soft: #fffbeb;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -53,8 +65,10 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      height: 62px;
+      min-height: 62px;
+      padding: 8px 0;
       gap: 12px;
+      flex-wrap: wrap;
     }
     .brand { font-weight: 800; font-size: 1.08rem; display: flex; align-items: center; gap: 8px; color: #064e3b; }
     .btn {
@@ -66,7 +80,7 @@
       border: 1px solid var(--border);
       background: #fff;
       color: var(--text);
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 600;
       cursor: pointer;
       text-decoration: none;
@@ -76,8 +90,11 @@
     .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
     .btn-primary:hover { background: var(--accent-hover); color: #fff; }
     .btn-amber { background: var(--amber-soft); color: #b45309; border-color: #fcd34d; }
+    .btn-amber:hover { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
+    .btn-blue { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .btn-blue:hover { background: #1d4ed8; color: #fff; }
     .hero {
-      padding: 44px 0 28px;
+      padding: 40px 0 24px;
       text-align: center;
     }
     .privacy-pill {
@@ -92,7 +109,7 @@
       margin-bottom: 14px;
     }
     h1 {
-      font-size: clamp(1.75rem, 3.6vw, 2.55rem);
+      font-size: clamp(1.75rem, 3.6vw, 2.5rem);
       line-height: 1.22;
       max-width: 860px;
       margin: 0 auto 12px;
@@ -236,7 +253,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.6);
+      background: rgba(15, 23, 42, 0.65);
       display: none;
       align-items: center;
       justify-content: center;
@@ -247,10 +264,34 @@
     .modal {
       background: #fff;
       border-radius: 16px;
-      max-width: 500px;
+      max-width: 560px;
       width: 100%;
-      padding: 24px;
+      padding: 22px;
       border: 1px solid var(--border);
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+    }
+    .plan-card {
+      display: block;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+      cursor: pointer;
+      margin-bottom: 8px;
+      transition: all 0.15s;
+    }
+    .plan-card.recommended {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+    }
+    .order-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 0.83rem;
+      margin: 10px 0;
     }
     footer {
       border-top: 1px solid var(--border);
@@ -264,11 +305,14 @@
 <body>
   <header>
     <div class="container nav">
-      <div class="brand">🧹 Edge Table Cleaner <span style="font-weight:500;font-size:0.78rem;color:var(--muted);">MV3 + Web</span></div>
-      <div style="display:flex;gap:8px;align-items:center;">
+      <div class="brand">
+        🧹 Edge Table Cleaner
+        <span id="navTierPill" style="font-weight:700;font-size:0.75rem;padding:2px 8px;border-radius:999px;background:#f1f5f9;color:#475569;">Free 单表版</span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
         <button class="btn" id="langBtn" type="button">EN / 中文</button>
-        <a class="btn" href="https://github.com/a3152557994-ship-it/edge-table-cleaner/releases/download/v1.0.0/edge-table-cleaner-mv3.zip" data-i18n="nav_ext">⬇️ 下载浏览器插件 (.zip)</a>
-        <button class="btn btn-primary" id="openBuyBtn" type="button" data-i18n="nav_buy">购买 Pro (¥19 / $9.9)</button>
+        <a class="btn" href="./downloads/edge-table-cleaner-mv3.zip" download data-i18n="nav_ext">⬇️ 下载浏览器插件 (.zip)</a>
+        <button class="btn btn-primary" id="openBuyBtn" type="button" data-i18n="nav_buy">🛒 购买 Pro (¥19 单品 / ¥39 全站通票)</button>
       </div>
     </div>
   </header>
@@ -281,8 +325,8 @@
         自动展开错位的 <code>rowspan</code> / <code>colspan</code> 合并单元格，剥离 <code>¥ / $ / € / 元</code> 与千分位逗号，保护 <code>0038...</code> 零开头税票号不转科学计数法，秒级导出可直接 <code>SUM()</code> 求和的 <code>.xlsx</code> / <code>.csv</code>。
       </p>
       <div class="hero-ctas">
-        <a class="btn btn-primary" href="https://github.com/a3152557994-ship-it/edge-table-cleaner/releases/download/v1.0.0/edge-table-cleaner-mv3.zip" data-i18n="cta_dl_ext">🧩 下载 Edge / Chrome 插件包 (v1.0.0)</a>
-        <button class="btn btn-amber" id="heroBuyBtn" type="button" data-i18n="cta_buy">⚡ 解锁多页连续去重合并 Pro (¥19 / $9.9)</button>
+        <a class="btn btn-primary" href="./downloads/edge-table-cleaner-mv3.zip" download data-i18n="cta_dl_ext">🧩 下载 Edge / Chrome 插件包 (v1.0.0)</a>
+        <button class="btn btn-amber" id="heroBuyBtn" type="button" data-i18n="cta_buy">⚡ 解锁多页合并去重 Pro (¥19 单品 / ¥39 全站通票)</button>
       </div>
     </section>
 
@@ -293,9 +337,9 @@
           <strong data-i18n="input_title">1. 粘贴杂乱网页表格（支持直接 Ctrl+V 粘贴网页富文本或 HTML）</strong>
         </div>
         <div class="preset-btns" id="presetBar">
-          <button class="preset-btn active" data-preset="bidding" type="button">样例 1：政企招投标跨行跨列报价表</button>
-          <button class="preset-btn" data-preset="erp_multipage" type="button">样例 2：ERP 两页对账单(含负号&amp;发票号)</button>
-          <button class="preset-btn" data-preset="fx_settlement" type="button">样例 3：跨境采购多币种结算表</button>
+          <button class="preset-btn active" data-preset="bidding" type="button">样例 1：政企招投标跨行跨列报价表 (单表免费)</button>
+          <button class="preset-btn" data-preset="erp_multipage" type="button">样例 2：ERP 两页对账单合并去重 (Pro 多表)</button>
+          <button class="preset-btn" data-preset="fx_settlement" type="button">样例 3：跨境采购多币种结算表 (单表免费)</button>
         </div>
 
         <textarea id="htmlInput" spellcheck="false"></textarea>
@@ -305,6 +349,7 @@
           <label><input type="checkbox" id="chkCurrency" checked /> <span data-i18n="opt_curr">剥离 ¥/$/€/元</span></label>
           <label><input type="checkbox" id="chkCommas" checked /> <span data-i18n="opt_comma">去千分位逗号</span></label>
           <label><input type="checkbox" id="chkFootnotes" checked /> <span data-i18n="opt_fn">去角标 [注1]/*</span></label>
+          <label style="color:#b45309;font-weight:700;"><input type="checkbox" id="chkMultiMerge" /> <span>🔒 多表纵向合并 &amp; 自动去重重复表头 (Pro)</span></label>
         </div>
 
         <div style="font-size:0.78rem;color:var(--muted);margin-top:4px;" data-i18n="raw_label">原始杂乱网页渲染效果（清洗前）：</div>
@@ -323,6 +368,7 @@
         </div>
 
         <div class="stats-bar" id="statsBar"></div>
+        <div id="exportPaywallMsg" class="msg" style="margin-bottom:8px;"></div>
 
         <div class="table-scroll">
           <table class="preview-grid" id="cleanedPreviewTable"></table>
@@ -334,7 +380,7 @@
               <strong style="color:#92400e;font-size:0.88rem;">📚 Pro 多页表格纵向拼接 &amp; 自动去重表头（当前已暂存 <span id="stagedWebCount">0</span> 页）</strong>
               <div style="font-size:0.78rem;color:#b45309;">把第 1 页、第 2 页表格依次加入暂存池，一键导出无重复表头的总表。</div>
             </div>
-            <div style="display:flex;gap:6px;">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <button class="btn" id="stageCurrentBtn" type="button">+ 加入暂存池</button>
               <button class="btn btn-primary" id="mergeExportBtn" type="button">合并全部并导出 .xlsx</button>
               <button class="btn" id="clearStageWebBtn" type="button">清空</button>
@@ -349,11 +395,12 @@
       <div class="card">
         <h3 style="margin-bottom:8px;" data-i18n="verify_title">🔑 OPC1. 离线激活码验证（WebCrypto Ed25519）</h3>
         <p style="font-size:0.85rem;color:var(--muted);margin-bottom:10px;" data-i18n="verify_desc">
-          一次买断（¥19 / $9.9），同一枚 <code>OPC1.</code> 激活码在网页版与 Edge/Chrome 浏览器插件内通用，纯本地验签永久有效：
+          单品买断（¥19 / $9.9）或全站通票（¥39 / $14.99，<code>p="*"</code>），同一枚 <code>OPC1.</code> 激活码在网页版与 Edge/Chrome 浏览器插件双端通用，纯本地验签永久有效：
         </p>
-        <div style="display:flex;gap:8px;">
-          <input type="text" id="opcInput" placeholder="粘贴 OPC1.<base64url_payload>.<base64url_sig>" />
-          <button class="btn btn-primary" id="verifyOpcBtn" type="button" style="white-space:nowrap;">立即解锁</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input type="text" id="opcInput" placeholder="粘贴 OPC1.<base64url_payload>.<base64url_sig>" style="flex:1;min-width:220px;" />
+          <button class="btn btn-primary" id="verifyOpcBtn" type="button" style="white-space:nowrap;">立即验签解锁</button>
+          <button class="btn btn-amber" id="cardBuyBtn" type="button" style="white-space:nowrap;">🛒 购买激活码</button>
         </div>
         <div id="opcStatus" class="msg"></div>
       </div>
@@ -361,7 +408,7 @@
       <div class="card">
         <h3 style="margin-bottom:8px;" data-i18n="ext_guide_title">🧩 30 秒安装 Edge / Chrome 离线插件</h3>
         <ol style="padding-left:18px;font-size:0.86rem;color:#334155;line-height:1.7;">
-          <li>下载 <a href="https://github.com/a3152557994-ship-it/edge-table-cleaner/releases/download/v1.0.0/edge-table-cleaner-mv3.zip" style="color:var(--accent);font-weight:600;">edge-table-cleaner-mv3.zip</a> 并解压到本地文件夹。</li>
+          <li>下载 <a href="./downloads/edge-table-cleaner-mv3.zip" download style="color:var(--accent);font-weight:600;">edge-table-cleaner-mv3.zip</a> 并解压到本地文件夹。</li>
           <li>浏览器地址栏打开 <code>edge://extensions</code> 或 <code>chrome://extensions</code>，开启「开发人员模式」。</li>
           <li>点击「加载解压缩的扩展」选择解压目录，即可在任意内网/ERP 页面一键吸取表格！</li>
         </ol>
@@ -369,27 +416,59 @@
     </section>
   </main>
 
-  <!-- Purchase Modal -->
+  <!-- Unified Checkout & Instant Ed25519 Unlock Modal -->
   <div class="modal-backdrop" id="buyModal">
     <div class="modal">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-        <h3>解锁 Edge Table Cleaner Pro (¥19 / $9.9)</h3>
-        <button class="btn" id="closeModalBtn" type="button">✕</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="font-size:1.08rem;">⚡ 解锁 Pro 多页合并去重 · 统一收银与激活台</h3>
+        <button class="btn" id="closeModalBtn" type="button" style="padding:4px 10px;">✕</button>
       </div>
-      <p style="font-size:0.86rem;color:var(--muted);margin-bottom:12px;">
-        买断含：无限跨页表格连续暂存拼接 + 自动识别剔除重复多级表头 + 插件与网页双端永久通用授权码。点击下方按钮自动预填邮件发送即可：
-      </p>
-      <input type="text" id="buyerMailInput" placeholder="填写接收激活码的邮箱（选填）" style="margin-bottom:10px;" />
-      <div style="display:grid;gap:8px;">
-        <button class="btn btn-primary" id="mailQqBtn" type="button">📮 一键发信至 3152557994@qq.com（推荐国内）</button>
-        <button class="btn btn-amber" id="mailGmailBtn" type="button">📧 一键发信至 a3152557994@gmail.com（Overseas）</button>
+      <div id="modalInterceptBanner" style="display:none;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;padding:8px 11px;border-radius:8px;font-size:0.82rem;font-weight:600;margin-bottom:10px;"></div>
+
+      <div style="margin-bottom:10px;">
+        <label class="plan-card" id="planCardSingle">
+          <input type="radio" name="checkoutPlan" value="single" />
+          <strong>¥19 / $9.9 单品终身买断</strong>（<code>p="edge-table-cleaner"</code>）
+          <div style="font-size:0.8rem;color:var(--muted);margin-top:2px;">永久解锁网页版 + Edge/Chrome 插件多页连续暂存拼接、跨表自动剔除重复多级表头。</div>
+        </label>
+        <label class="plan-card recommended" id="planCardBundle">
+          <input type="radio" name="checkoutPlan" value="bundle" checked />
+          <strong>🎁 ¥39 / $14.99 全站通票买断（最划算推荐）</strong>（<code>p="*"</code>）
+          <div style="font-size:0.8rem;color:#1e40af;margin-top:2px;">一枚 <code>OPC1.</code> 主密钥永久解锁本工具 + OPC 全站全部微工具 Pro 能力，一次买断无订阅！</div>
+        </label>
+      </div>
+
+      <div class="order-box">
+        <div style="font-weight:700;margin-bottom:4px;">📮 人工极速发码客服通道（支持微信 / 支付宝 / PayPal）：</div>
+        <div style="color:#334155;">客服 QQ：<code>3152557994</code> ｜ 国内邮箱：<a href="mailto:3152557994@qq.com" style="color:var(--accent);font-weight:600;">3152557994@qq.com</a> ｜ 海外邮箱：<a href="mailto:a3152557994@gmail.com" style="color:var(--blue);font-weight:600;">a3152557994@gmail.com</a></div>
+        <div id="orderCommandText" style="margin-top:6px;padding:6px 8px;background:#fff;border:1px dashed #cbd5e1;border-radius:6px;font-family:ui-monospace,monospace;font-size:0.79rem;color:#0f172a;"></div>
+      </div>
+
+      <input type="text" id="buyerMailInput" placeholder="填写接收激活码的邮箱或备注（选填）" style="margin-bottom:8px;" />
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-primary" id="copyOrderCmdBtn" type="button">📋 一键复制订单口令</button>
+        <button class="btn btn-amber" id="copyQqBtn" type="button">💬 复制客服 QQ (3152557994)</button>
+        <button class="btn" id="mailQqBtn" type="button">📮 发信至 3152557994@qq.com</button>
+        <button class="btn" id="mailGmailBtn" type="button">📧 Overseas Gmail</button>
+      </div>
+      <div id="modalCopyFeedback" class="msg"></div>
+
+      <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+
+      <div>
+        <div style="font-weight:700;font-size:0.88rem;margin-bottom:6px;">🔑 已购 <code>OPC1.</code> 激活码？当场 WebCrypto Ed25519 验签秒解锁：</div>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="modalOpcInput" placeholder="粘贴 OPC1.<payload>.<sig> 当场秒解锁..." />
+          <button class="btn btn-blue" id="modalVerifyBtn" type="button" style="white-space:nowrap;">⚡ 秒级验签解锁</button>
+        </div>
+        <div id="modalOpcStatus" class="msg"></div>
       </div>
     </div>
   </div>
 
   <footer>
     <div class="container">
-      Edge Table Cleaner (`edge-table-cleaner`) · 100% Client-Side Privacy · Contact: <a href="mailto:3152557994@qq.com">3152557994@qq.com</a> / <a href="mailto:a3152557994@gmail.com">a3152557994@gmail.com</a>
+      Edge Table Cleaner (<code>edge-table-cleaner</code>) · 100% Client-Side Privacy · QQ: <code>3152557994</code> · Email: <a href="mailto:3152557994@qq.com">3152557994@qq.com</a> / <a href="mailto:a3152557994@gmail.com">a3152557994@gmail.com</a> · <a href="https://a3152557994-ship-it.github.io/opc-tools/">OPC Tools Hub</a>
     </div>
   </footer>
 
@@ -397,6 +476,8 @@
     import {
       cleanHtmlTables,
       mergeCleanTables,
+      prepareCleanTableForTier,
+      escapeHtml,
       toCsvWithBom,
       toSpreadsheetMlXls,
       toXlsxBytes,
@@ -459,15 +540,61 @@
 </table>`
     };
 
+    const SAFE_PREVIEW_TAGS = new Set([
+      "TABLE", "THEAD", "TBODY", "TFOOT", "TR", "TH", "TD", "CAPTION", "COLGROUP", "COL",
+      "SUP", "SUB", "B", "STRONG", "I", "EM", "SPAN", "BR",
+    ]);
+
+    function renderSafeTablePreview(container, rawHtml) {
+      container.replaceChildren();
+      try {
+        const doc = new DOMParser().parseFromString(String(rawHtml || ""), "text/html");
+        function sanitizeNode(node) {
+          if (node.nodeType === Node.TEXT_NODE) {
+            return document.createTextNode(node.textContent || "");
+          }
+          if (node.nodeType !== Node.ELEMENT_NODE) {
+            return null;
+          }
+          const tag = node.tagName.toUpperCase();
+          if (tag === "SCRIPT" || tag === "STYLE" || tag === "IFRAME" || tag === "OBJECT" || tag === "SVG") {
+            return null;
+          }
+          const out = SAFE_PREVIEW_TAGS.has(tag)
+            ? document.createElement(tag.toLowerCase())
+            : document.createDocumentFragment();
+          if (out instanceof Element && (tag === "TH" || tag === "TD" || tag === "COL")) {
+            for (const attr of ["rowspan", "colspan", "span"]) {
+              const v = node.getAttribute(attr);
+              if (v && /^\d{1,3}$/.test(v)) out.setAttribute(attr, v);
+            }
+          }
+          for (const child of Array.from(node.childNodes)) {
+            const cleanChild = sanitizeNode(child);
+            if (cleanChild) out.appendChild(cleanChild);
+          }
+          return out;
+        }
+        const frag = sanitizeNode(doc.body);
+        if (frag) container.appendChild(frag);
+      } catch (_e) {
+        container.textContent = String(rawHtml || "");
+      }
+    }
+
     let currentLang = "zh";
     let proUnlocked = false;
+    let currentParsedList = [];
     let currentCleaned = null;
     const webStagedTables = [];
 
     const htmlInput = document.getElementById("htmlInput");
+    const chkMultiMerge = document.getElementById("chkMultiMerge");
+    const modal = document.getElementById("buyModal");
+    const modalInterceptBanner = document.getElementById("modalInterceptBanner");
+
     htmlInput.value = SAMPLES.bidding;
 
-    // Intercept rich HTML paste from web pages so users can Ctrl+C a table directly on any site and Ctrl+V here!
     htmlInput.addEventListener("paste", (e) => {
       const clipHtml = e.clipboardData?.getData("text/html");
       if (clipHtml && /<table\b/i.test(clipHtml)) {
@@ -486,41 +613,90 @@
       };
     }
 
+    const PLAN_META = {
+      single: {
+        subject: "[购买激活码] Edge Table Cleaner Pro 单品终身买断 (¥19 / $9.9)",
+        cmd: "下单口令：Edge Table Cleaner 单品终身码 (¥19 / $9.9) ｜ 客服QQ: 3152557994 ｜ 邮箱: 3152557994@qq.com",
+      },
+      bundle: {
+        subject: "[购买全站通票] OPC 全站通票 p=* 终身买断 (¥39 / $14.99)",
+        cmd: "下单口令：OPC 全站通票主密钥 p=* (¥39 / $14.99) ｜ 客服QQ: 3152557994 ｜ 邮箱: 3152557994@qq.com",
+      },
+    };
+
+    function getSelectedPlan() {
+      const el = document.querySelector('input[name="checkoutPlan"]:checked');
+      return el ? el.value : "bundle";
+    }
+
+    function refreshOrderSnippet() {
+      const plan = getSelectedPlan();
+      document.getElementById("orderCommandText").textContent = PLAN_META[plan].cmd;
+      document.getElementById("modalCopyFeedback").textContent = "";
+    }
+
+    function openCheckoutModal(planKey = "bundle", interceptReason = "") {
+      const radio = document.querySelector(`input[name="checkoutPlan"][value="${planKey}"]`);
+      if (radio) radio.checked = true;
+      if (interceptReason) {
+        modalInterceptBanner.style.display = "block";
+        modalInterceptBanner.textContent = interceptReason;
+      } else {
+        modalInterceptBanner.style.display = "none";
+      }
+      refreshOrderSnippet();
+      modal.classList.add("open");
+    }
+
     function runCleanPreview() {
       const raw = htmlInput.value;
-      // Safe inert preview (strip scripts/events)
-      const safeRaw = raw
-        .replace(/<script[\s\S]*?<\/script>/gi, "")
-        .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "");
-      document.getElementById("rawRenderedBox").innerHTML = safeRaw;
+      renderSafeTablePreview(document.getElementById("rawRenderedBox"), raw);
 
-      const parsedList = cleanHtmlTables(raw, getOpts());
-      if (parsedList.length === 0) {
+      currentParsedList = cleanHtmlTables(raw, getOpts());
+      const paywallMsg = document.getElementById("exportPaywallMsg");
+      paywallMsg.textContent = "";
+
+      if (currentParsedList.length === 0) {
         currentCleaned = null;
+        document.getElementById("statsBar").replaceChildren();
         document.getElementById("cleanedPreviewTable").innerHTML = "<tr><td>暂无可解析表格数据</td></tr>";
         return;
       }
 
-      // If preset has multiple tables (like ERP page 1 + page 2), preview merged deduplicated result!
-      currentCleaned = parsedList.length > 1 ? mergeCleanTables(parsedList) : { ...parsedList[0], duplicateHeadersRemoved: 0 };
+      const tierRes = prepareCleanTableForTier(currentParsedList, {
+        proUnlocked,
+        enableMultiMerge: chkMultiMerge.checked,
+        deduplicateHeaders: true,
+      });
+
+      // Free tier ONLY previews single first table (#1); Pro merges all tables & deduplicates headers
+      currentCleaned = tierRes.allowed ? tierRes.table : tierRes.previewTable;
 
       const stats = currentCleaned.stats;
-      document.getElementById("statsBar").innerHTML = [
+      const chips = [
         `<span class="stat-chip">📐 规整维度: ${currentCleaned.rowCount} 行 × ${currentCleaned.colCount} 列</span>`,
         `<span class="stat-chip">🧩 展开合并单元格: ${stats.mergedCellsExpanded} 处</span>`,
         `<span class="stat-chip">💰 剥离货币与千分位: ${stats.currencyCellsCleaned + stats.commaCellsCleaned} 格</span>`,
-        currentCleaned.duplicateHeadersRemoved > 0
-          ? `<span class="stat-chip" style="background:#dcfce7;color:#065f46;">✨ 自动剔除跨页重复表头: ${currentCleaned.duplicateHeadersRemoved} 行</span>`
-          : ""
-      ].join("");
+      ];
+
+      if (proUnlocked && currentCleaned.duplicateHeadersRemoved > 0) {
+        chips.push(
+          `<span class="stat-chip" style="background:#dcfce7;color:#065f46;">✨ Pro 已合并 ${currentParsedList.length} 张表 · 自动剔除重复表头 ${currentCleaned.duplicateHeadersRemoved} 行</span>`,
+        );
+      } else if (!proUnlocked && currentParsedList.length > 1) {
+        chips.push(
+          `<span class="stat-chip" style="background:#fef3c7;color:#92400e;border:1px solid #fcd34d;">🔒 检测到 ${currentParsedList.length} 张表格：免费版仅展示第 1 张首表，多表合并去重需解锁 Pro</span>`,
+        );
+      }
+
+      document.getElementById("statsBar").innerHTML = chips.join("");
 
       const hCount = currentCleaned.headerRowCount || 1;
       const htmlRows = currentCleaned.cells.map((row, rIdx) => {
         const tag = rIdx < hCount ? "th" : "td";
         const cols = row.map((c) => {
           const cls = tag === "td" ? (c.isNumeric ? ' class="num-cell"' : c.preserveAsText ? ' class="code-cell"' : "") : "";
-          const escaped = String(c.text || "").replace(/&/g, "&amp;").replace(/</g, "&lt;");
-          return `<${tag}${cls}>${escaped}</${tag}>`;
+          return `<${tag}${cls}>${escapeHtml(c.text || "")}</${tag}>`;
         }).join("");
         return `<tr>${cols}</tr>`;
       }).join("");
@@ -540,30 +716,68 @@
       setTimeout(() => URL.revokeObjectURL(url), 1500);
     }
 
+    function guardAndGetExportTable() {
+      if (currentParsedList.length === 0) return null;
+      const tierRes = prepareCleanTableForTier(currentParsedList, {
+        proUnlocked,
+        enableMultiMerge: chkMultiMerge.checked,
+        deduplicateHeaders: true,
+      });
+      if (!tierRes.allowed) {
+        const msg = `🔒 当前包含 ${currentParsedList.length} 张表格（跨页纵向合并与重复表头去重属于 Pro 功能）。免费版仅支持单张首表清洗导出，请解锁 Pro（¥19 单品 / ¥39 全站通票）！`;
+        const paywallMsg = document.getElementById("exportPaywallMsg");
+        paywallMsg.className = "msg err";
+        paywallMsg.textContent = msg;
+        openCheckoutModal("bundle", msg);
+        return null;
+      }
+      return tierRes.table;
+    }
+
     document.getElementById("dlXlsxBtn").addEventListener("click", () => {
-      if (!currentCleaned) return;
+      const tbl = guardAndGetExportTable();
+      if (!tbl) return;
       downloadBlob(
-        toXlsxBytes(currentCleaned, { sheetName: "CleanedFinance" }),
+        toXlsxBytes(tbl, { sheetName: "CleanedFinance" }),
         "cleaned-table.xlsx",
-        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       );
     });
 
     document.getElementById("dlXlsBtn").addEventListener("click", () => {
-      if (!currentCleaned) return;
-      downloadBlob(toSpreadsheetMlXls(currentCleaned), "cleaned-table.xls", "application/vnd.ms-excel");
+      const tbl = guardAndGetExportTable();
+      if (!tbl) return;
+      downloadBlob(toSpreadsheetMlXls(tbl), "cleaned-table.xls", "application/vnd.ms-excel");
     });
 
     document.getElementById("dlCsvBtn").addEventListener("click", () => {
-      if (!currentCleaned) return;
-      downloadBlob(toCsvWithBom(currentCleaned), "cleaned-table.csv", "text/csv;charset=utf-8");
+      const tbl = guardAndGetExportTable();
+      if (!tbl) return;
+      downloadBlob(toCsvWithBom(tbl), "cleaned-table.csv", "text/csv;charset=utf-8");
+    });
+
+    chkMultiMerge.addEventListener("change", () => {
+      if (chkMultiMerge.checked && !proUnlocked) {
+        chkMultiMerge.checked = false;
+        const msg = "🔒 多页/多表纵向合并与自动去重重复表头为 Pro 专属功能，请先购买或输入 OPC1. 激活码秒解锁！";
+        const paywallMsg = document.getElementById("exportPaywallMsg");
+        paywallMsg.className = "msg err";
+        paywallMsg.textContent = msg;
+        openCheckoutModal("bundle", msg);
+        return;
+      }
+      runCleanPreview();
     });
 
     document.querySelectorAll("#presetBar .preset-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll("#presetBar .preset-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
-        htmlInput.value = SAMPLES[btn.getAttribute("data-preset")];
+        const presetKey = btn.getAttribute("data-preset");
+        htmlInput.value = SAMPLES[presetKey];
+        if (presetKey === "erp_multipage" && proUnlocked) {
+          chkMultiMerge.checked = true;
+        }
         runCleanPreview();
       });
     });
@@ -575,10 +789,17 @@
 
     // Pro Multi-page Web Staging
     document.getElementById("stageCurrentBtn").addEventListener("click", () => {
+      const st = document.getElementById("webStageStatus");
+      if (!proUnlocked) {
+        const msg = "🔒 跨页连续暂存拼接属于 Pro 功能（¥19 单品 / ¥39 全站通票），请解锁后无限拼接导出！";
+        st.className = "msg err";
+        st.textContent = msg;
+        openCheckoutModal("bundle", msg);
+        return;
+      }
       if (!currentCleaned) return;
       webStagedTables.push(currentCleaned);
       document.getElementById("stagedWebCount").textContent = String(webStagedTables.length);
-      const st = document.getElementById("webStageStatus");
       st.className = "msg ok";
       st.textContent = `✅ 已加入第 ${webStagedTables.length} 份表格到暂存池！继续粘贴下一页再点加入即可。`;
     });
@@ -592,8 +813,10 @@
     document.getElementById("mergeExportBtn").addEventListener("click", () => {
       const st = document.getElementById("webStageStatus");
       if (!proUnlocked) {
+        const msg = "🔒 跨页暂存批量去重合并属于 Pro 功能（¥19 单品 / ¥39 全站通票），请先输入 OPC1. 激活码或获取授权。";
         st.className = "msg err";
-        st.textContent = "🔒 跨页暂存批量去重合并属于 Pro 功能（¥19 / $9.9 买断），请在下方输入 OPC1. 激活码或点击右上角购买。";
+        st.textContent = msg;
+        openCheckoutModal("bundle", msg);
         return;
       }
       if (webStagedTables.length === 0) {
@@ -605,51 +828,110 @@
       downloadBlob(
         toXlsxBytes(merged, { sheetName: "MergedAllPages" }),
         `merged-${webStagedTables.length}pages.xlsx`,
-        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       );
       st.className = "msg ok";
       st.textContent = `🎉 合并导出成功！共 ${merged.rowCount} 行，自动剔除重复表头 ${merged.duplicateHeadersRemoved} 行。`;
     });
 
     async function tryUnlock(token, silent = false) {
-      const res = await verifyLicenseUniversal(token);
+      const cleanToken = String(token || "").trim();
+      const res = await verifyLicenseUniversal(cleanToken);
       const box = document.getElementById("opcStatus");
+      const modalBox = document.getElementById("modalOpcStatus");
       if (res.valid) {
         proUnlocked = true;
-        localStorage.setItem("edge_cleaner_opc1", token);
+        chkMultiMerge.checked = true;
+        localStorage.setItem("edge_cleaner_opc1", cleanToken);
+        document.getElementById("opcInput").value = cleanToken;
+        document.getElementById("modalOpcInput").value = cleanToken;
+        const navPill = document.getElementById("navTierPill");
+        navPill.textContent = res.payload.p === "*" ? "✨ 全站通票已激活" : "✅ Pro 终身版已激活";
+        navPill.style.background = "#dcfce7";
+        navPill.style.color = "#065f46";
+        const okMsg = `✅ Ed25519 验签通过！已永久解锁 Pro 多页合并去重 (${res.payload.p})`;
         box.className = "msg ok";
-        box.textContent = `✅ Ed25519 验签通过！已永久解锁 Pro 多页合并 (${res.payload.p})`;
+        box.textContent = okMsg;
+        modalBox.className = "msg ok";
+        modalBox.textContent = okMsg;
+        modalInterceptBanner.style.display = "none";
+        runCleanPreview();
       } else if (!silent) {
+        const errMsg = `❌ 验签未通过：${res.reason}`;
         box.className = "msg err";
-        box.textContent = `❌ 验签未通过：${res.reason}`;
+        box.textContent = errMsg;
+        modalBox.className = "msg err";
+        modalBox.textContent = errMsg;
       }
     }
 
     document.getElementById("verifyOpcBtn").addEventListener("click", () => {
-      tryUnlock(document.getElementById("opcInput").value.trim(), false);
+      tryUnlock(document.getElementById("opcInput").value, false);
+    });
+
+    document.getElementById("modalVerifyBtn").addEventListener("click", () => {
+      tryUnlock(document.getElementById("modalOpcInput").value, false);
     });
 
     const savedTok = localStorage.getItem("edge_cleaner_opc1");
     if (savedTok) {
-      document.getElementById("opcInput").value = savedTok;
       tryUnlock(savedTok, true);
     }
 
-    // Modal & Bilingual
-    const modal = document.getElementById("buyModal");
-    document.getElementById("openBuyBtn").addEventListener("click", () => modal.classList.add("open"));
-    document.getElementById("heroBuyBtn").addEventListener("click", () => modal.classList.add("open"));
+    // Modal wiring & copy helpers
+    document.querySelectorAll('input[name="checkoutPlan"]').forEach((r) => {
+      r.addEventListener("change", refreshOrderSnippet);
+    });
+    document.getElementById("openBuyBtn").addEventListener("click", () => openCheckoutModal("bundle"));
+    document.getElementById("heroBuyBtn").addEventListener("click", () => openCheckoutModal("bundle"));
+    document.getElementById("cardBuyBtn").addEventListener("click", () => openCheckoutModal("bundle"));
     document.getElementById("closeModalBtn").addEventListener("click", () => modal.classList.remove("open"));
     modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
 
+    document.getElementById("copyOrderCmdBtn").addEventListener("click", async () => {
+      const plan = getSelectedPlan();
+      const buyer = document.getElementById("buyerMailInput").value.trim();
+      const text = buyer ? `${PLAN_META[plan].cmd} ｜ 接收邮箱: ${buyer}` : PLAN_META[plan].cmd;
+      const fb = document.getElementById("modalCopyFeedback");
+      try {
+        await navigator.clipboard.writeText(text);
+        fb.className = "msg ok";
+        fb.textContent = "✅ 已复制订单口令！可直接加客服 QQ 3152557994 或发邮件粘贴领取激活码。";
+      } catch (_e) {
+        fb.className = "msg err";
+        fb.textContent = "请手动复制客服 QQ：3152557994 或发信至 3152557994@qq.com";
+      }
+    });
+
+    document.getElementById("copyQqBtn").addEventListener("click", async () => {
+      const fb = document.getElementById("modalCopyFeedback");
+      try {
+        await navigator.clipboard.writeText("3152557994");
+        fb.className = "msg ok";
+        fb.textContent = "✅ 已复制客服 QQ 号：3152557994（备用邮箱 3152557994@qq.com / a3152557994@gmail.com）";
+      } catch (_e) {
+        fb.className = "msg err";
+        fb.textContent = "客服 QQ：3152557994";
+      }
+    });
+
     function sendMail(to) {
+      const plan = getSelectedPlan();
       const buyer = document.getElementById("buyerMailInput").value.trim() || "(请填写接收邮箱)";
-      const subject = "[购买激活码] Edge Table Cleaner Pro 终身买断 (¥19 / $9.9)";
-      const body = `你好！我想购买 Edge Table Cleaner (slug: edge-table-cleaner) 终身买断版 OPC1. 激活码 (¥19 / $9.9)。\n接收激活码邮箱: ${buyer}\n支付方式偏好 (微信/支付宝/PayPal): `;
+      const subject = PLAN_META[plan].subject;
+      const body = `${PLAN_META[plan].cmd}\n接收激活码邮箱: ${buyer}\n支付方式偏好 (微信/支付宝/PayPal): `;
       window.location.href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     }
     document.getElementById("mailQqBtn").addEventListener("click", () => sendMail("3152557994@qq.com"));
     document.getElementById("mailGmailBtn").addEventListener("click", () => sendMail("a3152557994@gmail.com"));
+
+    function checkHashCheckout() {
+      const h = (window.location.hash || "").toLowerCase();
+      if (h.includes("checkout-single")) openCheckoutModal("single");
+      else if (h.includes("checkout")) openCheckoutModal("bundle");
+    }
+    window.addEventListener("hashchange", checkHashCheckout);
+    setTimeout(checkHashCheckout, 100);
 
     document.getElementById("langBtn").addEventListener("click", () => {
       currentLang = currentLang === "zh" ? "en" : "zh";
@@ -663,6 +945,7 @@
           : "🛡️ 100% 浏览器本地内存计算 · 零服务器上传 · 内网敏感财务数据安全合规";
     });
 
+    refreshOrderSnippet();
     runCleanPreview();
   </script>
 </body>

@@ -20,6 +20,15 @@ function getCleanOptions() {
   };
 }
 
+function setListMessage(container, text, color = "#94a3b8") {
+  container.replaceChildren();
+  const msgDiv = document.createElement("div");
+  msgDiv.style.color = color;
+  msgDiv.style.marginTop = "8px";
+  msgDiv.textContent = String(text || "");
+  container.appendChild(msgDiv);
+}
+
 function triggerDownload(bytesOrText, filename, mimeType) {
   const blob = new Blob([bytesOrText], { type: mimeType });
   const url = URL.createObjectURL(blob);
@@ -43,21 +52,31 @@ async function loadState() {
     if (res.valid) {
       proActive = true;
       const badge = document.getElementById("tierBadge");
-      badge.textContent = "Pro 终身版";
+      badge.textContent = res.payload?.p === "*" ? "全站通票版" : "Pro 终身版";
       badge.classList.add("pro");
       document.getElementById("licenseMsg").textContent = `✅ 已激活 (${res.payload.p})`;
     }
   }
 }
 
+function createActionButton(label, act, idx, extraClass = "") {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = extraClass ? `btn ${extraClass}` : "btn";
+  btn.dataset.act = act;
+  btn.dataset.idx = String(idx);
+  btn.textContent = label;
+  return btn;
+}
+
 async function scanCurrentTab() {
   const listEl = document.getElementById("tablesList");
-  listEl.innerHTML = `<div style="color:#94a3b8;margin-top:8px;">正在本地扫描当前标签页...</div>`;
+  setListMessage(listEl, "正在本地扫描当前标签页...", "#94a3b8");
 
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     if (!tab?.id || !tab.url || /^(chrome|edge|about):/i.test(tab.url)) {
-      listEl.innerHTML = `<div style="color:#fca5a5;margin-top:8px;">请在包含网页表格的普通页面（或内网系统）点击插件图标。</div>`;
+      setListMessage(listEl, "请在包含网页表格的普通页面（或内网系统）点击插件图标。", "#fca5a5");
       return;
     }
 
@@ -70,27 +89,40 @@ async function scanCurrentTab() {
     scannedTables = res?.tables || [];
 
     if (scannedTables.length === 0) {
-      listEl.innerHTML = `<div style="color:#94a3b8;margin-top:8px;">当前页面未检测到 &lt;table&gt; 表格。</div>`;
+      setListMessage(listEl, "当前页面未检测到 <table> 表格。", "#94a3b8");
       return;
     }
 
     const opts = getCleanOptions();
-    listEl.innerHTML = "";
+    listEl.replaceChildren();
 
     scannedTables.forEach((item, idx) => {
       const parsed = parseSingleHtmlTable(item.outerHTML, opts);
       const card = document.createElement("div");
       card.className = "table-item";
-      card.innerHTML = `
-        <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">#${idx + 1} ${item.title}</div>
-        <div class="table-meta">${parsed.rowCount} 行 × ${parsed.colCount} 列 · 展开合并 ${parsed.stats.mergedCellsExpanded} 处 · 清洗金额 ${parsed.stats.currencyCellsCleaned + parsed.stats.commaCellsCleaned} 格</div>
-        <div class="actions">
-          <button class="btn btn-primary" data-act="xlsx" data-idx="${idx}" type="button">.xlsx</button>
-          <button class="btn" data-act="xls" data-idx="${idx}" type="button">.xls</button>
-          <button class="btn" data-act="csv" data-idx="${idx}" type="button">.csv</button>
-          <button class="btn btn-amber" data-act="stage" data-idx="${idx}" type="button">+ 暂存本页</button>
-        </div>
-      `;
+
+      const titleDiv = document.createElement("div");
+      titleDiv.style.fontWeight = "600";
+      titleDiv.style.whiteSpace = "nowrap";
+      titleDiv.style.overflow = "hidden";
+      titleDiv.style.textOverflow = "ellipsis";
+      // Safe textContent assignment prevents DOM XSS from untrusted webpage table captions/aria-labels/cells
+      titleDiv.textContent = `#${idx + 1} ${String(item.title || `Table #${idx + 1}`)}`;
+
+      const metaDiv = document.createElement("div");
+      metaDiv.className = "table-meta";
+      metaDiv.textContent = `${parsed.rowCount} 行 × ${parsed.colCount} 列 · 展开合并 ${parsed.stats.mergedCellsExpanded} 处 · 清洗金额 ${parsed.stats.currencyCellsCleaned + parsed.stats.commaCellsCleaned} 格`;
+
+      const actionsDiv = document.createElement("div");
+      actionsDiv.className = "actions";
+      actionsDiv.append(
+        createActionButton(".xlsx", "xlsx", idx, "btn-primary"),
+        createActionButton(".xls", "xls", idx),
+        createActionButton(".csv", "csv", idx),
+        createActionButton("+ 暂存本页", "stage", idx, "btn-amber"),
+      );
+
+      card.append(titleDiv, metaDiv, actionsDiv);
       card.addEventListener("mouseenter", () => {
         chrome.tabs.sendMessage(tab.id, { type: "HIGHLIGHT_TABLE", index: item.index }).catch(() => {});
       });
@@ -102,6 +134,7 @@ async function scanCurrentTab() {
         const act = btn.getAttribute("data-act");
         const idx = Number(btn.getAttribute("data-idx"));
         const target = scannedTables[idx];
+        if (!target) return;
         const parsed = parseSingleHtmlTable(target.outerHTML, getCleanOptions());
         const base = `table-${idx + 1}`;
 
@@ -116,6 +149,13 @@ async function scanCurrentTab() {
         } else if (act === "csv") {
           triggerDownload(toCsvWithBom(parsed), `${base}.csv`, "text/csv;charset=utf-8");
         } else if (act === "stage") {
+          if (!proActive) {
+            const msgEl = document.getElementById("stageMsg");
+            msgEl.className = "status err";
+            msgEl.textContent = "🔒 跨页暂存与去重表头合并为 Pro 功能（¥19 单品 / ¥39 全站通票），请在下方激活。";
+            document.getElementById("licenseInput")?.focus();
+            return;
+          }
           stagedHtmlList.push(target.outerHTML);
           await chrome.storage.local.set({ staged_tables_html: stagedHtmlList });
           document.getElementById("stagedCount").textContent = String(stagedHtmlList.length);
@@ -125,7 +165,7 @@ async function scanCurrentTab() {
       });
     });
   } catch (err) {
-    listEl.innerHTML = `<div style="color:#fca5a5;margin-top:8px;">扫描失败：${err.message}</div>`;
+    setListMessage(listEl, `扫描失败：${err?.message || "未知错误"}`, "#fca5a5");
   }
 }
 
@@ -133,7 +173,7 @@ function exportMerged(format) {
   const msgEl = document.getElementById("stageMsg");
   if (!proActive) {
     msgEl.className = "status err";
-    msgEl.textContent = "🔒 跨页去重合并为 Pro 功能，请在下方输入 OPC1. 激活码解锁（¥19 / $9.9 终身买断）。";
+    msgEl.textContent = "🔒 跨页去重合并为 Pro 功能，请在下方输入 OPC1. 激活码解锁（¥19 单品 / ¥39 全站通票）。";
     return;
   }
   if (stagedHtmlList.length === 0) {
@@ -178,7 +218,7 @@ document.getElementById("verifyBtn").addEventListener("click", async () => {
     proActive = true;
     await chrome.storage.local.set({ opc1_token: token });
     const badge = document.getElementById("tierBadge");
-    badge.textContent = "Pro 终身版";
+    badge.textContent = res.payload?.p === "*" ? "全站通票版" : "Pro 终身版";
     badge.classList.add("pro");
     msgEl.className = "status";
     msgEl.textContent = `✅ 验签成功！已永久解锁跨页去重合并 (${res.payload.p})`;
@@ -190,11 +230,7 @@ document.getElementById("verifyBtn").addEventListener("click", async () => {
 
 document.getElementById("buyMailLink").addEventListener("click", (e) => {
   e.preventDefault();
-  const subject = encodeURIComponent("[购买激活码] Edge Table Cleaner Pro 终身买断 (¥19 / $9.9)");
-  const body = encodeURIComponent(
-    "你好！我想购买 Edge Table Cleaner (`edge-table-cleaner`) 终身买断版 OPC1. 激活码 (¥19 / $9.9)。\n备用联系邮箱：a3152557994@gmail.com\n接收激活码邮箱：",
-  );
-  chrome.tabs.create({ url: `mailto:3152557994@qq.com?cc=a3152557994@gmail.com&subject=${subject}&body=${body}` });
+  chrome.tabs.create({ url: "https://a3152557994-ship-it.github.io/edge-table-cleaner/#checkout" });
 });
 
 loadState().then(scanCurrentTab);

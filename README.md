@@ -4,7 +4,7 @@
 > Built for finance, procurement, auditing, and operations teams working inside sensitive ERP, OA, and government bidding portals where **uploading internal data to cloud converters is strictly prohibited**.
 
 - **Online Web Cleaner & Extension Download**: [https://a3152557994-ship-it.github.io/edge-table-cleaner/](https://a3152557994-ship-it.github.io/edge-table-cleaner/)
-- **Download Manifest V3 Extension (`.zip`)**: [GitHub Release `v1.0.0`](https://github.com/a3152557994-ship-it/edge-table-cleaner/releases/tag/v1.0.0)
+- **Download Manifest V3 Extension (`.zip`)**: [edge-table-cleaner-mv3.zip](https://a3152557994-ship-it.github.io/edge-table-cleaner/downloads/edge-table-cleaner-mv3.zip)
 
 ---
 
@@ -30,9 +30,9 @@ Copy-pasting complex HTML tables from ERP/OA/bidding portals into Excel usually 
 
 ## Pricing & Offline Ed25519 Licensing
 
-- **Free Tier**: Unlimited single-page table scanning, `rowspan`/`colspan` expansion, financial currency/comma sanitization, and `.xlsx` / `.xls` / `.csv` export.
-- **Pro Lifetime Buyout (`¥19 / $9.9`)**: Unlocks **Multi-Page Longitudinal Staging & Automatic Duplicate Header Removal** across paginated ERP/procurement tables. Verified 100% offline via WebCrypto `Ed25519` (`OPC1.<payload>.<sig>`).
-- **Order Pro Key**: `3152557994@qq.com` / `a3152557994@gmail.com`
+- **Free Tier**: Single-table (`Table #1`) scanning, `rowspan`/`colspan` expansion, financial currency/comma sanitization, and `.xlsx` / `.xls` / `.csv` export.
+- **Pro Lifetime Buyout (`¥19 / $9.9`)** or **OPC All-Access Pass (`¥39 / $14.99`, `p="*"`)**: Unlocks **Multi-Page Longitudinal Staging & Automatic Duplicate Header Removal** across paginated ERP/procurement tables. Verified 100% offline via WebCrypto `Ed25519` (`OPC1.<payload>.<sig>`).
+- **Order Pro Key**: QQ `3152557994` / `3152557994@qq.com` / `a3152557994@gmail.com`
 
 ## Development & Tests
 

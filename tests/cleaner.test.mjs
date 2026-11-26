@@ -9,6 +9,8 @@ import {
   cleanCellHtml,
   parseSingleHtmlTable,
   mergeCleanTables,
+  prepareCleanTableForTier,
+  escapeHtml,
   toCsvWithBom,
   toSpreadsheetMlXls,
   toXlsxBytes,
@@ -168,4 +170,70 @@ test("Universal WebCrypto Ed25519 verifier validates OPC1 tokens and MV3 bundle 
 
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "extension", "manifest.json"), "utf8"));
   assert.equal(manifest.manifest_version, 3);
+
+  // Wildcard All-Access Pass (p="*") token unlocks edge-table-cleaner
+  const wildcardTok = makeTok({ v: 1, p: "*", e: "vip@opc.dev", plan: "all-access", iat: now, exp: 0 });
+  const wildcardRes = await verifyLicenseUniversal(wildcardTok, "edge-table-cleaner", spkiB64);
+  assert.equal(wildcardRes.valid, true);
+  assert.equal(wildcardRes.payload.p, "*");
+});
+
+test("DOM XSS hardening: escapeHtml neutralizes payloads and extension/popup.js uses zero innerHTML sinks", () => {
+  const payload = `<img src=x onerror="alert('xss')"> & <svg onload=fetch('//evil')>'quote'`;
+  const escaped = escapeHtml(payload);
+  assert.equal(escaped.includes("<img"), false);
+  assert.equal(escaped.includes("<svg"), false);
+  assert.match(escaped, /&lt;img src=x onerror=&quot;alert\(&#39;xss&#39;\)&quot;&gt;/);
+
+  const popupJs = fs.readFileSync(path.join(ROOT, "extension", "popup.js"), "utf8");
+  assert.equal(/\.innerHTML\s*=/.test(popupJs), false, "popup.js must not assign untrusted HTML via innerHTML");
+  assert.match(popupJs, /\.textContent\s*=/, "popup.js should assign untrusted table titles via textContent");
+});
+
+test("Free tier paywall blocks multi-table merge export while keeping single-table export free", () => {
+  const page1 = parseSingleHtmlTable(`
+    <table>
+      <tr><th>单号</th><th>金额</th></tr>
+      <tr><td>00101</td><td>¥1,200.00</td></tr>
+    </table>
+  `);
+  const page2 = parseSingleHtmlTable(`
+    <table>
+      <tr><th>单号</th><th>金额</th></tr>
+      <tr><td>00102</td><td>¥2,800.00</td></tr>
+    </table>
+  `);
+
+  // 1. Free user with single table -> allowed
+  const freeSingle = prepareCleanTableForTier([page1], { proUnlocked: false, enableMultiMerge: false });
+  assert.equal(freeSingle.allowed, true);
+  assert.equal(freeSingle.table.rowCount, 2);
+
+  // 2. Free user with multiple tables -> strictly blocked from exporting merged result, preview restricted to table #1
+  const freeMulti = prepareCleanTableForTier([page1, page2], { proUnlocked: false });
+  assert.equal(freeMulti.allowed, false);
+  assert.equal(freeMulti.reason, "PRO_REQUIRED");
+  assert.equal(freeMulti.table, null);
+  assert.equal(freeMulti.previewTable.rowCount, 2, "Preview must only contain first table rows");
+
+  // 3. Free user toggling Pro multi-merge option -> strictly blocked
+  const freeToggle = prepareCleanTableForTier([page1], { proUnlocked: false, enableMultiMerge: true });
+  assert.equal(freeToggle.allowed, false);
+  assert.equal(freeToggle.reason, "PRO_REQUIRED");
+
+  // 4. Pro unlocked user with multiple tables -> allowed and headers deduplicated
+  const proMulti = prepareCleanTableForTier([page1, page2], { proUnlocked: true, enableMultiMerge: true });
+  assert.equal(proMulti.allowed, true);
+  assert.equal(proMulti.table.rowCount, 3);
+  assert.equal(proMulti.table.duplicateHeadersRemoved, 1);
+
+  // 5. Verify docs/index.html unified checkout modal & paywall wiring
+  const indexHtml = fs.readFileSync(path.join(ROOT, "docs", "index.html"), "utf8");
+  assert.match(indexHtml, /guardAndGetExportTable/);
+  assert.match(indexHtml, /¥39\s*\/\s*\$14\.99/);
+  assert.match(indexHtml, /3152557994@qq\.com/);
+  assert.match(indexHtml, /a3152557994@gmail\.com/);
+  assert.match(indexHtml, /copyOrderCmdBtn/);
+  assert.match(indexHtml, /modalVerifyBtn/);
+  assert.equal(/¥168|\$49\b/.test(indexHtml), false, "No legacy ¥168/$49 bundle price in edge-table-cleaner");
 });
