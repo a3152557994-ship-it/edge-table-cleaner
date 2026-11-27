@@ -4,10 +4,9 @@ import {
   toCsvWithBom,
   toSpreadsheetMlXls,
   toXlsxBytes,
-  verifyLicenseUniversal,
 } from "./cleaner.js";
 
-let proActive = false;
+let proActive = true;
 let stagedHtmlList = [];
 let scannedTables = [];
 
@@ -42,21 +41,9 @@ function triggerDownload(bytesOrText, filename, mimeType) {
 }
 
 async function loadState() {
-  const stored = await chrome.storage.local.get(["opc1_token", "staged_tables_html"]);
+  const stored = await chrome.storage.local.get(["staged_tables_html"]);
   stagedHtmlList = Array.isArray(stored.staged_tables_html) ? stored.staged_tables_html : [];
   document.getElementById("stagedCount").textContent = String(stagedHtmlList.length);
-
-  if (stored.opc1_token) {
-    document.getElementById("licenseInput").value = stored.opc1_token;
-    const res = await verifyLicenseUniversal(stored.opc1_token);
-    if (res.valid) {
-      proActive = true;
-      const badge = document.getElementById("tierBadge");
-      badge.textContent = res.payload?.p === "*" ? "全站通票版" : "Pro 终身版";
-      badge.classList.add("pro");
-      document.getElementById("licenseMsg").textContent = `✅ 已激活 (${res.payload.p})`;
-    }
-  }
 }
 
 function createActionButton(label, act, idx, extraClass = "") {
@@ -148,14 +135,7 @@ async function scanCurrentTab() {
           triggerDownload(toSpreadsheetMlXls(parsed, { sheetName: base }), `${base}.xls`, "application/vnd.ms-excel");
         } else if (act === "csv") {
           triggerDownload(toCsvWithBom(parsed), `${base}.csv`, "text/csv;charset=utf-8");
-        } else if (act === "stage") {
-          if (!proActive) {
-            const msgEl = document.getElementById("stageMsg");
-            msgEl.className = "status err";
-            msgEl.textContent = "🔒 跨页暂存与去重表头合并为 Pro 功能（¥19 单品 / ¥39 全站通票），请在下方激活。";
-            document.getElementById("licenseInput")?.focus();
-            return;
-          }
+        } else if (act === "stage" && proActive) {
           stagedHtmlList.push(target.outerHTML);
           await chrome.storage.local.set({ staged_tables_html: stagedHtmlList });
           document.getElementById("stagedCount").textContent = String(stagedHtmlList.length);
@@ -171,11 +151,6 @@ async function scanCurrentTab() {
 
 function exportMerged(format) {
   const msgEl = document.getElementById("stageMsg");
-  if (!proActive) {
-    msgEl.className = "status err";
-    msgEl.textContent = "🔒 跨页去重合并为 Pro 功能，请在下方输入 OPC1. 激活码解锁（¥19 单品 / ¥39 全站通票）。";
-    return;
-  }
   if (stagedHtmlList.length === 0) {
     msgEl.className = "status err";
     msgEl.textContent = "暂存池为空，请先点击表格下方的「+ 暂存本页」。";
@@ -210,27 +185,11 @@ document.getElementById("clearStagedBtn").addEventListener("click", async () => 
 document.getElementById("exportMergedXlsxBtn").addEventListener("click", () => exportMerged("xlsx"));
 document.getElementById("exportMergedCsvBtn").addEventListener("click", () => exportMerged("csv"));
 
-document.getElementById("verifyBtn").addEventListener("click", async () => {
-  const token = document.getElementById("licenseInput").value.trim();
-  const msgEl = document.getElementById("licenseMsg");
-  const res = await verifyLicenseUniversal(token);
-  if (res.valid) {
-    proActive = true;
-    await chrome.storage.local.set({ opc1_token: token });
-    const badge = document.getElementById("tierBadge");
-    badge.textContent = res.payload?.p === "*" ? "全站通票版" : "Pro 终身版";
-    badge.classList.add("pro");
-    msgEl.className = "status";
-    msgEl.textContent = `✅ 验签成功！已永久解锁跨页去重合并 (${res.payload.p})`;
-  } else {
-    msgEl.className = "status err";
-    msgEl.textContent = `❌ 激活码无效：${res.reason}`;
-  }
+document.getElementById("openHubBtn").addEventListener("click", () => {
+  chrome.tabs.create({ url: "https://a3152557994-ship-it.github.io/opc-tools/#vault-pack" });
 });
-
-document.getElementById("buyMailLink").addEventListener("click", (e) => {
-  e.preventDefault();
-  chrome.tabs.create({ url: "https://a3152557994-ship-it.github.io/edge-table-cleaner/#checkout" });
+document.getElementById("openCustomBtn").addEventListener("click", () => {
+  chrome.tabs.create({ url: "https://a3152557994-ship-it.github.io/edge-table-cleaner/#backend-hub" });
 });
 
 loadState().then(scanCurrentTab);

@@ -227,13 +227,14 @@ test("Free tier paywall blocks multi-table merge export while keeping single-tab
   assert.equal(proMulti.table.rowCount, 3);
   assert.equal(proMulti.table.duplicateHeadersRemoved, 1);
 
-  // 5. Verify docs/index.html unified checkout modal & paywall wiring
+  // 5. Verify docs/index.html is 100% free unlocked with 3-way backend monetization & zero OPC1 paywall
   const indexHtml = fs.readFileSync(path.join(ROOT, "docs", "index.html"), "utf8");
   assert.match(indexHtml, /guardAndGetExportTable/);
-  assert.match(indexHtml, /¥39\s*\/\s*\$14\.99/);
+  assert.match(indexHtml, /let proUnlocked = true;/);
+  assert.ok(!indexHtml.includes("OPC1."), "docs/index.html must not contain OPC1. paywall");
+  assert.ok(!indexHtml.includes("¥39"), "docs/index.html must not contain ¥39 bundle paywall");
+  assert.match(indexHtml, /数创引擎工作室/);
   assert.match(indexHtml, /3152557994@qq\.com/);
   assert.match(indexHtml, /a3152557994@gmail\.com/);
-  assert.match(indexHtml, /copyOrderCmdBtn/);
-  assert.match(indexHtml, /modalVerifyBtn/);
   assert.equal(/¥168|\$49\b/.test(indexHtml), false, "No legacy ¥168/$49 bundle price in edge-table-cleaner");
 });
